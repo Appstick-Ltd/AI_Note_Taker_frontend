@@ -44,15 +44,16 @@ export function UserApp() {
 
   const signOut = () => {
     userSession.end();
-    navigate('/');
+    navigate('/', { replace: true });
   };
 
   useEffect(() => {
     let cancelled = false;
     (async () => {
       try {
-        const [user, notes, meetings] = await Promise.all([
-          dataApi.me(),
+        // Confirm (and if needed refresh) the session before loading anything that belongs to the user.
+        const user = await dataApi.me();
+        const [notes, meetings] = await Promise.all([
           dataApi.notes(),
           // Meetings may be disabled on the server; treat that as an empty list.
           dataApi.meetings().catch(() => ({ items: [] as ApiMeeting[], total: 0 })),
@@ -68,8 +69,8 @@ export function UserApp() {
       } catch (err) {
         if (cancelled) return;
         if (err instanceof ApiError && err.status === 401) {
+          // Ending the session makes the app send the user to /login?next=/dashboard.
           userSession.end();
-          navigate('/');
           return;
         }
         setError(err instanceof ApiError ? err.message : 'Could not load your data.');

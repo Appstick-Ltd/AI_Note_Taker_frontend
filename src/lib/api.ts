@@ -1,4 +1,4 @@
-import { userSession } from './auth';
+import { accessExpiry, userSession } from './auth';
 
 // Thin client for the Go backend (`/api/v1/*`).
 // Backend envelope: { success, message, data?, error? }.
@@ -78,11 +78,74 @@ async function request<T>(
 
 const post = <T>(path: string, body: unknown) => request<T>(`/auth${path}`, { method: 'POST', body });
 
-// Authenticated GET using the signed-in user's token.
-function get<T>(path: string) {
+const SIGNED_OUT = () => new ApiError('Your session has ended. Please sign in again.', 401);
+
+// One refresh at a time, shared by every request that needs it.
+let refreshing: Promise<string> | null = null;
+
+function refreshSession(): Promise<string> {
+  if (refreshing) return refreshing;
   const session = userSession.get();
-  if (!session) return Promise.reject(new ApiError('Please sign in again.', 401));
-  return request<T>(path, { method: 'GET', token: session.token });
+  if (!session?.refresh_token) return Promise.reject(SIGNED_OUT());
+
+  refreshing = post<AuthData>('/refresh-token', { refresh_token: session.refresh_token })
+    .then(({ data }) => {
+      userSession.update(data);
+      return data.token;
+    })
+    .catch((err) => {
+      // Only a rejected refresh token signs the user out; a network blip keeps the session.
+      if (err instanceof ApiError && err.status !== 0) {
+        userSession.end();
+        throw SIGNED_OUT();
+      }
+      throw err;
+    })
+    .finally(() => {
+      refreshing = null;
+    });
+  return refreshing;
+}
+
+/** A valid access token, refreshed first when it expires within the next minute. */
+async function accessToken(): Promise<string> {
+  const session = userSession.get();
+  if (!session) throw SIGNED_OUT();
+  if (accessExpiry(session) - Date.now() > 60_000) return session.token;
+  return refreshSession();
+}
+
+// Authenticated GET using the signed-in user's token.
+async function get<T>(path: string) {
+  return request<T>(path, { method: 'GET', token: await accessToken() });
+}
+
+// The backend silently treats a rejected token as a guest instead of answering 401,
+// so /auth/me is how we confirm the session really belongs to a signed-in user.
+interface MeResponse {
+  is_guest: boolean;
+  user?: ApiUser;
+  ai_credits?: number;
+  ai_credits_used?: number;
+}
+
+async function fetchMe(): Promise<ApiUser> {
+  let { data } = await get<MeResponse>('/auth/me');
+  if (data.is_guest || !data.user) {
+    await refreshSession();
+    ({ data } = await get<MeResponse>('/auth/me'));
+  }
+  if (data.is_guest || !data.user) {
+    userSession.end();
+    throw SIGNED_OUT();
+  }
+  const user: ApiUser = {
+    ...data.user,
+    ai_credits: data.ai_credits ?? data.user.ai_credits,
+    ai_credits_used: data.ai_credits_used ?? data.user.ai_credits_used,
+  };
+  userSession.updateUser(user);
+  return user;
 }
 
 export const authApi = {
@@ -160,7 +223,7 @@ export interface ApiMeetingDetail {
 }
 
 export const dataApi = {
-  me: () => get<ApiUser>('/auth/me').then((r) => r.data),
+  me: fetchMe,
   notes: (limit = 100) =>
     get<{ notes: ApiNote[] | null; total_count: number }>(`/notes/?limit=${limit}`).then((r) => ({
       items: r.data.notes ?? [],

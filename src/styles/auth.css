@@ -211,5 +211,74 @@
 }
 .admin-auth-foot { margin-top: 18px; text-align: center; font-size: 12px; color: var(--soft); }
 
-.auth-notice { color: var(--mint, #1f9d6b); font-weight: 600; }
+.auth-notice { color: #15803d; font-weight: 600; }
 form > .auth-error { margin: 10px 2px 0; }
+
+/* Form error banner, strength meter, resend cooldown, terms ---------- */
+.auth-form-error {
+  margin: 14px 0 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fff1f1;
+  border: 1px solid #fbd5d5;
+  font-size: 13px;
+  color: #c62a2f;
+}
+.auth-strength { display: flex; align-items: center; gap: 10px; margin: -2px 4px 0; font-size: 12px; color: var(--muted); }
+.auth-strength-bars { display: inline-flex; gap: 4px; }
+.auth-strength-bars i { width: 30px; height: 4px; border-radius: 2px; background: var(--line); }
+.auth-strength.s1 .auth-strength-bars i.on { background: #e5484d; }
+.auth-strength.s2 .auth-strength-bars i.on { background: #f59e0b; }
+.auth-strength.s3 .auth-strength-bars i.on { background: #3b82f6; }
+.auth-strength.s4 .auth-strength-bars i.on { background: #16a34a; }
+.auth-cooldown { font-weight: 600; color: var(--muted); }
+.auth-link:disabled { opacity: 0.6; cursor: wait; }
+.auth-terms { margin: 12px 0 0; text-align: center; font-size: 12px; line-height: 1.5; color: var(--muted); }
+
+/* Full-page /login, /signup, /forgot-password ------------------------- */
+.auth-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  min-height: 100vh;
+  padding: 20px 20px 28px;
+  background:
+    radial-gradient(900px 500px at 10% -10%, rgba(123, 95, 253, 0.18), transparent 60%),
+    radial-gradient(700px 500px at 100% 110%, rgba(99, 112, 247, 0.16), transparent 60%),
+    var(--bg);
+}
+.auth-page-top { display: flex; align-items: center; justify-content: space-between; width: min(960px, 100%); }
+.auth-page-brand { padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
+.auth-page-home {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+}
+.auth-page-home:hover { color: var(--ink); }
+.auth-page-card { margin: auto 0; box-shadow: var(--shadow-lg); border: 1px solid var(--line); }
+.auth-page-foot { font-size: 12px; color: var(--muted); }
+.auth-page-card .auth-aside .auth-brand { display: none; } /* the page header already shows the brand */
+
+/* Let fields shrink on narrow screens instead of pushing the panel sideways. */
+.auth-fields { grid-template-columns: minmax(0, 1fr); }
+.auth-field input { width: 100%; }
+@media (max-width: 420px) {
+  .auth-field-label { width: 64px; font-size: 13px; }
+  .auth-field-box { gap: 8px; padding: 0 12px; }
+}
+
+@media (max-width: 820px) {
+  .auth-page { padding: 14px 14px 22px; }
+  .auth-page-card .auth-panel { padding: 32px 20px 20px; }
+}

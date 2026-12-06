@@ -1,53 +1,76 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
 import { LandingPage } from './landing/LandingPage';
 import { AdminApp } from './admin/AdminApp';
 import { AdminAuth } from './admin/AdminAuth';
 import { AuthModal } from './auth/AuthModal';
+import { AuthPage, pageTitle } from './auth/AuthPage';
 import { UserApp } from './dashboard/UserApp';
-import { ADMIN_AUTH, ADMIN_BASE, USER_BASE, adminSession, userSession } from './lib/auth';
+import {
+  ADMIN_AUTH,
+  ADMIN_BASE,
+  AUTH_ROUTES,
+  USER_BASE,
+  adminSession,
+  useUserSession,
+  type AuthPageMode,
+} from './lib/auth';
 import { navigate } from './lib/nav';
 import { JellyPress } from './lib/JellyPress';
 
-function usePathname() {
-  const [pathname, setPathname] = useState(window.location.pathname);
-
-  useEffect(() => {
-    const sync = () => setPathname(window.location.pathname);
-    window.addEventListener('popstate', sync);
-    return () => window.removeEventListener('popstate', sync);
-  }, []);
-
-  return pathname;
+function subscribeLocation(callback: () => void) {
+  window.addEventListener('popstate', callback);
+  return () => window.removeEventListener('popstate', callback);
 }
+
+// useSyncExternalStore re-reads the path after subscribing, so a redirect fired from a
+// child's effect (before this listener exists) is still picked up.
+function usePathname() {
+  return useSyncExternalStore(subscribeLocation, () => window.location.pathname);
+}
+
+const authPageFor = (path: string) =>
+  (Object.entries(AUTH_ROUTES).find(([, route]) => route === path)?.[0] as AuthPageMode | undefined) ?? null;
 
 export function App() {
   const pathname = usePathname();
-  const isAdminAuth = pathname.replace(/\/$/, '') === ADMIN_AUTH;
-  const isAdmin = !isAdminAuth && (pathname === ADMIN_BASE || pathname.startsWith(`${ADMIN_BASE}/`));
-  const isUser = pathname === USER_BASE || pathname.startsWith(`${USER_BASE}/`);
+  const session = useUserSession();
+  const path = pathname.replace(/\/+$/, '') || '/';
+  const authPage = authPageFor(path);
+  const isAdminAuth = path === ADMIN_AUTH;
+  const isAdmin = !isAdminAuth && (path === ADMIN_BASE || path.startsWith(`${ADMIN_BASE}/`));
+  const isUser = path === USER_BASE || path.startsWith(`${USER_BASE}/`);
   const locked = isAdmin && !adminSession.isActive();
-  const userLocked = isUser && !userSession.get();
+  const userLocked = isUser && !session;
 
   useEffect(() => {
-    if (locked) navigate(ADMIN_AUTH);
+    if (locked) navigate(ADMIN_AUTH, { replace: true });
   }, [locked]);
 
+  // Protected dashboard: send signed-out visitors to the login page, then bring them back.
   useEffect(() => {
-    if (userLocked) navigate('/');
+    if (!userLocked) return;
+    const back = window.location.pathname + window.location.search;
+    navigate(`${AUTH_ROUTES.login}?next=${encodeURIComponent(back)}`, { replace: true });
   }, [userLocked]);
 
   useEffect(() => {
-    document.title = isAdminAuth
-      ? 'Admin sign in — AI Note Tracker'
-      : isAdmin || isUser
-        ? 'Dashboard — AI Note Tracker'
-        : 'AI Note Tracker — Capture ideas at the speed of thought';
-  }, [isAdmin, isAdminAuth, isUser]);
+    document.title = authPage
+      ? pageTitle(authPage)
+      : isAdminAuth
+        ? 'Admin sign in — AI Note Tracker'
+        : isAdmin || isUser
+          ? 'Dashboard — AI Note Tracker'
+          : 'AI Note Tracker — Capture ideas at the speed of thought';
+  }, [authPage, isAdmin, isAdminAuth, isUser]);
+
+  const isLanding = !authPage && !isAdmin && !isAdminAuth && !isUser;
 
   return (
     <>
       <JellyPress />
-      {isAdminAuth ? (
+      {authPage ? (
+        <AuthPage mode={authPage} />
+      ) : isAdminAuth ? (
         <AdminAuth />
       ) : isAdmin ? (
         locked ? null : <AdminApp />
@@ -56,7 +79,7 @@ export function App() {
       ) : (
         <LandingPage />
       )}
-      {!isAdmin && !isAdminAuth && !isUser && <AuthModal />}
+      {isLanding && <AuthModal />}
     </>
   );
 }
