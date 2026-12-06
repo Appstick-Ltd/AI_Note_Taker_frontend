@@ -5,6 +5,8 @@ import {
   ChevronDown,
   FileText,
   Languages,
+  LayoutDashboard,
+  LogOut,
   Menu,
   Mic,
   Play,
@@ -15,6 +17,7 @@ import {
 } from 'lucide-react';
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { navigate } from '../lib/nav';
+import { USER_BASE, openAuth, useUserSession, userSession } from '../lib/auth';
 import { SceneBoundary } from '../three/SceneBoundary';
 import { AvailableEverywhere, HowItWorks, Testimonials } from './moreSections';
 
@@ -37,8 +40,8 @@ import { DemoModal } from './DemoVideo';
 import { CountUp, Magnetic, Marquee, Reveal, SplitWords } from './ui';
 
 const navLinks = [
-  { label: 'Features', href: '#features' },
   { label: 'Product tour', href: '#tour' },
+  { label: 'Features', href: '#features' },
   { label: 'Integrations', href: '#integrations' },
   { label: 'Security', href: '#security' },
   { label: 'FAQ', href: '#faq' },
@@ -59,11 +62,139 @@ const stats = [
   { value: 3, decimals: 0, suffix: '×', label: 'faster from conversation to next step' },
 ];
 
+const NAV_OFFSET = 88;
+
+// Smooth-scrolls to a #section, accounting for the sticky header.
+function goToSection(event: React.MouseEvent, href: string, after?: () => void) {
+  if (!href.startsWith('#')) return;
+  const target = document.getElementById(href.slice(1));
+  if (!target) return;
+  event.preventDefault();
+  const top = target.getBoundingClientRect().top + window.scrollY - NAV_OFFSET + 1;
+  window.scrollTo({ top, behavior: 'smooth' });
+  window.history.replaceState(null, '', href);
+  after?.();
+}
+
+function NavUser({ name, email }: { name: string; email: string }) {
+  const [menu, setMenu] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const label = name?.trim() || email;
+  const initials =
+    label
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((part) => part[0])
+      .join('')
+      .toUpperCase() || '?';
+
+  useEffect(() => {
+    if (!menu) return;
+    const onDown = (event: MouseEvent) => {
+      if (!ref.current?.contains(event.target as Node)) setMenu(false);
+    };
+    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && setMenu(false);
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [menu]);
+
+  return (
+    <div className={`navuser ${menu ? 'is-open' : ''}`} ref={ref}>
+      <button
+        type="button"
+        className="navuser-btn"
+        aria-haspopup="menu"
+        aria-expanded={menu}
+        onClick={() => setMenu((value) => !value)}
+      >
+        <span className="navuser-avatar">{initials}</span>
+        <span className="navuser-name">{label}</span>
+        <ChevronDown size={13} />
+      </button>
+      {menu && (
+        <div className="navuser-menu" role="menu">
+          <div className="navuser-head">
+            <strong>{label}</strong>
+            <span>{email}</span>
+          </div>
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              setMenu(false);
+              navigate(USER_BASE);
+            }}
+          >
+            <LayoutDashboard size={15} /> Dashboard
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              setMenu(false);
+              userSession.end();
+            }}
+          >
+            <LogOut size={15} /> Sign out
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function NavBar() {
+  const session = useUserSession();
   const { scrollY, scrollYProgress } = useScroll();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const [dark, setDark] = useState(true);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [active, setActive] = useState('');
+  const itemRef = useRef<HTMLDivElement>(null);
+  const closeTimer = useRef<number | undefined>(undefined);
+
+  const openMenu = () => {
+    window.clearTimeout(closeTimer.current);
+    setMenuOpen(true);
+  };
+  const closeMenuSoon = () => {
+    window.clearTimeout(closeTimer.current);
+    closeTimer.current = window.setTimeout(() => setMenuOpen(false), 140);
+  };
+
+  // Close the Product menu on outside click / Escape.
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onDown = (event: MouseEvent) => {
+      if (itemRef.current && !itemRef.current.contains(event.target as Node)) setMenuOpen(false);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMenuOpen(false);
+    };
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [menuOpen]);
+
+  // Highlight the nav link whose section is currently under the header.
+  const syncActive = () => {
+    let current = '';
+    for (const link of navLinks) {
+      const el = document.getElementById(link.href.slice(1));
+      if (!el) continue;
+      const rect = el.getBoundingClientRect();
+      if (rect.top <= NAV_OFFSET + 40 && rect.bottom > NAV_OFFSET + 40) current = link.href;
+    }
+    setActive(current);
+  };
 
   // The nav turns light once it leaves the dark cosmic hero.
   const syncDark = () => {
@@ -73,6 +204,7 @@ function NavBar() {
 
   useEffect(() => {
     syncDark();
+    syncActive();
     window.addEventListener('resize', syncDark);
     return () => window.removeEventListener('resize', syncDark);
   }, []);
@@ -80,6 +212,7 @@ function NavBar() {
   useMotionValueEvent(scrollY, 'change', (value) => {
     setScrolled(value > 20);
     syncDark();
+    syncActive();
   });
 
   return (
@@ -89,7 +222,7 @@ function NavBar() {
         <div className="container announce-inner">
           <span className="announce-tag">New</span>
           <span className="announce-text">Ask AI across every note, meeting and scan.</span>
-          <a href="#how">
+          <a href="#how" onClick={(e) => goToSection(e, '#how')}>
             See what&apos;s new <ArrowRight size={13} />
           </a>
         </div>
@@ -106,13 +239,29 @@ function NavBar() {
           </button>
 
           <nav className="nav-links" aria-label="Main">
-            <div className="nav-item">
-              <a href="#features">
+            <div
+              ref={itemRef}
+              className={`nav-dropdown ${menuOpen ? 'is-open' : ''}`}
+              onMouseEnter={openMenu}
+              onMouseLeave={closeMenuSoon}
+            >
+              <button
+                type="button"
+                className="nav-trigger"
+                aria-haspopup="menu"
+                aria-expanded={menuOpen}
+                onClick={() => setMenuOpen((value) => !value)}
+              >
                 Product <ChevronDown size={13} />
-              </a>
-              <div className="nav-menu">
+              </button>
+              <div className="nav-menu" role="menu">
                 {productMenu.map((item) => (
-                  <a key={item.label} href={item.href}>
+                  <a
+                    key={item.label}
+                    href={item.href}
+                    role="menuitem"
+                    onClick={(e) => goToSection(e, item.href, () => setMenuOpen(false))}
+                  >
                     <strong>{item.label}</strong>
                     <span>{item.desc}</span>
                   </a>
@@ -120,21 +269,33 @@ function NavBar() {
               </div>
             </div>
             {navLinks.map((link) => (
-              <a key={link.href} href={link.href} className="nav-link">
+              <a
+                key={link.href}
+                href={link.href}
+                className={`nav-link ${active === link.href ? 'is-active' : ''}`}
+                aria-current={active === link.href ? 'true' : undefined}
+                onClick={(e) => goToSection(e, link.href)}
+              >
                 {link.label}
               </a>
             ))}
           </nav>
 
           <div className="nav-actions">
-            <button type="button" className="nav-ghost" onClick={() => navigate('/admin')}>
-              Log in
-            </button>
-            <Magnetic strength={7}>
-              <button type="button" className="btn btn-primary nav-cta" onClick={() => navigate('/admin')}>
-                Sign up free
-              </button>
-            </Magnetic>
+            {session ? (
+              <NavUser name={session.user.name} email={session.user.email} />
+            ) : (
+              <>
+                <button type="button" className="nav-ghost" onClick={() => openAuth('login')}>
+                  Log in
+                </button>
+                <Magnetic strength={7}>
+                  <button type="button" className="btn btn-primary nav-cta" onClick={() => openAuth('signup')}>
+                    Sign up free
+                  </button>
+                </Magnetic>
+              </>
+            )}
             <button
               type="button"
               className="nav-burger"
@@ -157,19 +318,42 @@ function NavBar() {
             >
               <div className="nav-mobile-inner">
                 {navLinks.map((link) => (
-                  <a key={link.href} href={link.href} onClick={() => setOpen(false)}>
+                  <a key={link.href} href={link.href} onClick={(e) => goToSection(e, link.href, () => setOpen(false))}>
                     {link.label}
                   </a>
                 ))}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setOpen(false);
-                    navigate('/admin');
-                  }}
-                >
-                  Open dashboard
-                </button>
+                {session ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setOpen(false);
+                        navigate(USER_BASE);
+                      }}
+                    >
+                      Dashboard · {session.user.name}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setOpen(false);
+                        userSession.end();
+                      }}
+                    >
+                      Sign out
+                    </button>
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOpen(false);
+                      openAuth('login');
+                    }}
+                  >
+                    Log in / Sign up
+                  </button>
+                )}
               </div>
             </motion.div>
           )}
@@ -463,7 +647,7 @@ function Hero({ onOpenDemo }: { onOpenDemo: () => void }) {
             variants={{ hidden: { opacity: 0, y: 18 }, show: { opacity: 1, y: 0, transition: { duration: 0.7, delay: 0.2 } } }}
           >
             <Magnetic strength={10}>
-              <button type="button" className="btn btn-primary btn-lg" onClick={() => navigate('/admin')}>
+              <button type="button" className="btn btn-primary btn-lg" onClick={() => openAuth('signup')}>
                 Start free — no card required
                 <ArrowRight size={17} />
               </button>
@@ -582,24 +766,24 @@ function Footer() {
         <div className="footer-links">
           <div>
             <h4>Product</h4>
-            <a href="#features">Features</a>
-            <a href="#how">How it works</a>
-            <a href="#integrations">Integrations</a>
-            <a href="#security">Security</a>
-            <a href="#faq">FAQ</a>
+            <a href="#features" onClick={(e) => goToSection(e, '#features')}>Features</a>
+            <a href="#how" onClick={(e) => goToSection(e, '#how')}>How it works</a>
+            <a href="#integrations" onClick={(e) => goToSection(e, '#integrations')}>Integrations</a>
+            <a href="#security" onClick={(e) => goToSection(e, '#security')}>Security</a>
+            <a href="#faq" onClick={(e) => goToSection(e, '#faq')}>FAQ</a>
           </div>
           <div>
             <h4>Workspace</h4>
-            <button type="button" onClick={() => navigate('/admin')}>
+            <button type="button" onClick={() => openAuth('login')}>
               Overview
             </button>
-            <button type="button" onClick={() => navigate('/admin')}>
+            <button type="button" onClick={() => openAuth('login')}>
               Users
             </button>
-            <button type="button" onClick={() => navigate('/admin')}>
+            <button type="button" onClick={() => openAuth('login')}>
               Notes
             </button>
-            <button type="button" onClick={() => navigate('/admin')}>
+            <button type="button" onClick={() => openAuth('login')}>
               AI usage
             </button>
           </div>

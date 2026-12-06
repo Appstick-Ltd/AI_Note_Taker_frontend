@@ -401,7 +401,7 @@
 }
 
 .nav-links > a,
-.nav-item > a {
+.nav-trigger {
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -414,13 +414,34 @@
   transition: color 0.18s ease, background 0.18s ease;
 }
 
+.nav-trigger {
+  border: 0;
+  background: none;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.nav-trigger svg {
+  transition: transform 0.2s ease;
+}
+
+.nav-dropdown.is-open .nav-trigger svg {
+  transform: rotate(180deg);
+}
+
 .nav-links > a:hover,
-.nav-item > a:hover {
+.nav-trigger:hover,
+.nav-dropdown.is-open .nav-trigger {
   color: var(--brand);
   background: #f6f3ff;
 }
 
-.nav-item {
+.nav-links > a.is-active {
+  color: var(--brand);
+  background: #f1ecff;
+}
+
+.nav-dropdown {
   position: relative;
 }
 
@@ -442,7 +463,15 @@
   transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
 }
 
-.nav-item:hover .nav-menu {
+/* invisible bridge so the pointer can travel from the trigger to the menu */
+.nav-menu::before {
+  content: '';
+  position: absolute;
+  inset: -12px 0 auto;
+  height: 12px;
+}
+
+.nav-dropdown.is-open .nav-menu {
   opacity: 1;
   visibility: visible;
   transform: translateX(-50%) translateY(0);
@@ -3673,5 +3702,124 @@
   .demo-modal-close {
     top: 6px;
     right: 6px;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/*  Signed-in user control in the landing nav                          */
+/* ------------------------------------------------------------------ */
+
+.navuser {
+  position: relative;
+}
+
+.navuser-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  height: 42px;
+  padding: 0 12px 0 6px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.navuser-avatar {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #7b3cff, #c026d3);
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.navuser-name {
+  max-width: 130px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.navuser-btn svg {
+  transition: transform 0.2s ease;
+}
+
+.navuser.is-open .navuser-btn svg {
+  transform: rotate(180deg);
+}
+
+.navuser-menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 60;
+  min-width: 230px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 18px 50px rgba(20, 10, 60, 0.18);
+}
+
+.navuser-head {
+  display: grid;
+  gap: 2px;
+  padding: 8px 10px 10px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--line);
+}
+
+.navuser-head strong {
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.navuser-head span {
+  color: var(--soft);
+  font-size: 12.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.navuser-menu button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.navuser-menu button:hover {
+  background: rgba(123, 60, 255, 0.08);
+  color: var(--brand);
+}
+
+@media (max-width: 960px) {
+  .navuser-name,
+  .navuser-btn > svg {
+    display: none;
+  }
+
+  .navuser-btn {
+    padding: 0 5px;
   }
 }

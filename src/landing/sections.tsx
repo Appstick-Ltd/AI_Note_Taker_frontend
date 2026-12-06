@@ -33,7 +33,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { lazy, Suspense, useRef, useState, type ReactNode } from 'react';
-import { navigate } from '../lib/nav';
+import { openAuth } from '../lib/auth';
 import { SceneBoundary } from '../three/SceneBoundary';
 import { TourVideo } from './DemoVideo';
 import { Magnetic, Marquee, Reveal } from './ui';
@@ -853,7 +853,7 @@ export function UseCases() {
                   </li>
                 ))}
               </ul>
-              <button type="button" className="btn btn-outline btn-sm" onClick={() => navigate('/admin')}>
+              <button type="button" className="btn btn-outline btn-sm" onClick={() => openAuth('login')}>
                 Open the dashboard
                 <ArrowRight size={15} />
               </button>
@@ -989,7 +989,7 @@ export function FaqSection() {
             Still curious? The dashboard is open — every number in it is the same shape as the real
             workspace.
           </p>
-          <button type="button" className="btn btn-outline btn-sm" onClick={() => navigate('/admin')}>
+          <button type="button" className="btn btn-outline btn-sm" onClick={() => openAuth('login')}>
             Open the dashboard
             <ArrowRight size={15} />
           </button>
@@ -1060,7 +1060,7 @@ export function CtaSection() {
             </p>
             <div className="cta-actions">
               <Magnetic>
-                <button type="button" className="btn btn-light btn-lg" onClick={() => navigate('/admin')}>
+                <button type="button" className="btn btn-light btn-lg" onClick={() => openAuth('signup')}>
                   Start free — no card required
                   <ArrowRight size={16} />
                 </button>

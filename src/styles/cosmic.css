@@ -257,14 +257,16 @@
 }
 
 .nav.is-dark .nav-links > a,
-.nav.is-dark .nav-item > a {
+.nav.is-dark .nav-trigger {
   color: rgba(255, 255, 255, 0.78);
 }
 
 .nav.is-dark .nav-links > a:hover,
-.nav.is-dark .nav-item > a:hover {
+.nav.is-dark .nav-trigger:hover,
+.nav.is-dark .nav-dropdown.is-open .nav-trigger,
+.nav.is-dark .nav-links > a.is-active {
   color: #fff;
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.1);
 }
 
 .nav.is-dark .nav-ghost {
@@ -843,4 +845,16 @@
   .nav .nav-cta {
     display: none !important;
   }
+}
+
+/* Signed-in user control over the dark hero */
+.nav.is-dark .navuser-btn {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+.nav.is-dark .navuser-btn:hover,
+.nav.is-dark .navuser.is-open .navuser-btn {
+  background: rgba(255, 255, 255, 0.16);
 }

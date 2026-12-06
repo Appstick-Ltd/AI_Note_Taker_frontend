@@ -3,6 +3,7 @@ import {
   Bell,
   Bot,
   ChevronLeft,
+  LogOut,
   LayoutDashboard,
   Menu,
   NotebookPen,
@@ -11,6 +12,7 @@ import {
 } from 'lucide-react';
 import { useState, type ComponentType } from 'react';
 import { notifications } from '../data/mock';
+import { ADMIN_AUTH, adminSession } from '../lib/auth';
 import { navigate } from '../lib/nav';
 import { AiUsageView } from './views/AiUsage';
 import { NotesView } from './views/Notes';
@@ -131,11 +133,22 @@ export function AdminApp() {
             <ChevronLeft size={16} />
             Back to site
           </button>
+          <button
+            type="button"
+            className="sidebar-back"
+            onClick={() => {
+              adminSession.end();
+              navigate(ADMIN_AUTH);
+            }}
+          >
+            <LogOut size={16} />
+            Sign out
+          </button>
           <div className="sidebar-user">
-            <Avatar name="Tonmoy Admin" index={1} />
+            <Avatar name="Admin" index={1} />
             <div>
-              <strong>Tonmoy Admin</strong>
-              <span>Owner</span>
+              <strong>Admin</strong>
+              <span>Administrator</span>
             </div>
           </div>
         </div>
@@ -202,10 +215,10 @@ export function AdminApp() {
             </div>
 
             <div className="topbar-user">
-              <Avatar name="Tonmoy Admin" index={1} />
+              <Avatar name="Admin" index={1} />
               <div>
-                <strong>Tonmoy</strong>
-                <span>Owner</span>
+                <strong>Admin</strong>
+                <span>Administrator</span>
               </div>
             </div>
           </div>
