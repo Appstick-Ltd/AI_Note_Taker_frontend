@@ -3,7 +3,19 @@ import { userSession } from './auth';
 // Thin client for the Go backend (`/api/v1/*`).
 // Backend envelope: { success, message, data?, error? }.
 
-const BASE = (import.meta.env.VITE_API_URL ?? 'http://localhost:8080').replace(/\/+$/, '');
+const LIVE_API_URL = 'http://ai-note-tracker-backend-eujbkm-1b0be0-169-58-104-129.sslip.io';
+const BASE = (import.meta.env.VITE_API_URL?.trim() || LIVE_API_URL).replace(/\/+$/, '');
+
+function resolveApiInfo(baseUrl: string): { host: string; isLocal: boolean } {
+  try {
+    const { host, hostname } = new URL(baseUrl);
+    return { host, isLocal: hostname === 'localhost' || hostname === '127.0.0.1' };
+  } catch {
+    return { host: baseUrl, isLocal: false };
+  }
+}
+
+export const API_INFO = resolveApiInfo(BASE);
 
 export interface ApiUser {
   id: string;

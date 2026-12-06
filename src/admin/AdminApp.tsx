@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { useState, type ComponentType } from 'react';
 import { notifications } from '../data/mock';
+import { API_INFO } from '../lib/api';
 import { ADMIN_AUTH, adminSession } from '../lib/auth';
 import { navigate } from '../lib/nav';
 import { AiUsageView } from './views/AiUsage';
@@ -122,10 +123,12 @@ export function AdminApp() {
         <div className="sidebar-card">
           <div className="sidebar-card-head">
             <span className="pulse-dot" />
-            <strong>Local API</strong>
+            <strong>{API_INFO.isLocal ? 'Local API' : 'Live API'}</strong>
           </div>
           <p>Fiber · PostgreSQL · AI Engine</p>
-          <span className="sidebar-card-meta">localhost:8080</span>
+          <span className="sidebar-card-meta" title={API_INFO.host}>
+            {API_INFO.host}
+          </span>
         </div>
 
         <div className="sidebar-foot">
