@@ -1,0 +1,433 @@
+/* ================================================================== */
+/*  Landing polish layer — loads after landing.css / cosmic.css.       */
+/*  Everything is scoped to .landing so other pages are untouched.     */
+/* ================================================================== */
+
+.landing {
+  -webkit-tap-highlight-color: transparent;
+  --glow: rgba(107, 77, 255, 0.32);
+  --spring: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* --- Accent text: slow colour shimmer ------------------------------ */
+.landing .text-gradient {
+  background-size: 220% auto;
+  animation: ant-shine 8s linear infinite;
+}
+@keyframes ant-shine {
+  to {
+    background-position: 220% center;
+  }
+}
+
+/* --- Eyebrow labels become pills ------------------------------------ */
+.landing .section-eyebrow {
+  padding: 7px 14px 7px 12px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #f4f0ff, #fff0f8);
+  border: 1px solid #e6defe;
+  box-shadow: 0 8px 22px rgba(107, 77, 255, 0.1);
+}
+.landing .section-eyebrow.center {
+  display: flex;
+  width: fit-content;
+  margin-inline: auto;
+}
+.landing .stats-band .section-eyebrow {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow: none;
+}
+
+/* --- Section atmosphere: soft colour glows + dotted grid ------------ */
+.landing .section.hiw,
+.landing .section.everywhere,
+.landing .section.love,
+.landing .section.stories,
+.landing .section.security {
+  overflow: clip;
+}
+.landing .section.hiw::before,
+.landing .section.everywhere::before,
+.landing .section.love::before,
+.landing .section.stories::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(520px 320px at 8% 0%, rgba(155, 125, 255, 0.16), transparent 70%),
+    radial-gradient(520px 340px at 100% 100%, rgba(255, 143, 180, 0.14), transparent 70%),
+    radial-gradient(rgba(107, 77, 255, 0.16) 1px, transparent 1.2px) 0 0 / 24px 24px;
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 18%, #000 82%, transparent);
+  mask-image: linear-gradient(180deg, transparent, #000 18%, #000 82%, transparent);
+}
+.landing .section > .container {
+  position: relative;
+  z-index: 1;
+}
+
+/* --- Cards: lift, glow and an accent edge on hover ------------------ */
+.landing .hiw-card,
+.landing .everywhere-card,
+.landing .love-card,
+.landing .integration-tile,
+.landing .highlight-card {
+  position: relative;
+  transition:
+    transform 0.4s var(--spring),
+    box-shadow 0.4s ease,
+    border-color 0.3s ease;
+}
+.landing .hiw-card::after,
+.landing .everywhere-card::after,
+.landing .love-card::after {
+  content: '';
+  position: absolute;
+  inset: 0 24px auto;
+  height: 3px;
+  border-radius: 0 0 6px 6px;
+  background: linear-gradient(90deg, var(--brand), #a06bff, #ff8fb4);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.5s var(--spring);
+}
+@media (hover: hover) {
+  .landing .hiw-card:hover,
+  .landing .everywhere-card:hover,
+  .landing .love-card:hover,
+  .landing .highlight-card:hover {
+    transform: translateY(-8px);
+    border-color: #d6c9ff;
+    box-shadow:
+      0 2px 6px rgba(32, 20, 84, 0.05),
+      0 34px 80px rgba(107, 77, 255, 0.2);
+  }
+  .landing .integration-tile:hover {
+    transform: translateY(-4px);
+    border-color: #d6c9ff;
+    box-shadow: 0 22px 50px rgba(107, 77, 255, 0.16);
+  }
+  .landing .hiw-card:hover::after,
+  .landing .everywhere-card:hover::after,
+  .landing .love-card:hover::after {
+    transform: scaleX(1);
+  }
+}
+
+/* --- Buttons: shine sweep + soft pulse on the main CTA -------------- */
+.landing .btn-primary {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.landing .btn-primary::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.38) 50%, transparent 70%);
+  transform: translateX(-120%);
+}
+@media (hover: hover) {
+  .landing .btn-primary:hover::after {
+    transform: translateX(120%);
+    transition: transform 0.8s ease;
+  }
+}
+.landing .hero-actions .btn-primary {
+  animation: ant-pulse 3.2s ease-in-out infinite;
+}
+@keyframes ant-pulse {
+  0%,
+  100% {
+    box-shadow: 0 12px 28px rgba(107, 77, 255, 0.34);
+  }
+  50% {
+    box-shadow:
+      0 12px 28px rgba(107, 77, 255, 0.34),
+      0 0 0 10px rgba(107, 77, 255, 0.14);
+  }
+}
+
+/* --- Impact band: aurora, grid and big glowing numbers -------------- */
+.landing .stats-band {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(900px 420px at 12% 0%, rgba(139, 92, 246, 0.5), transparent 62%),
+    radial-gradient(800px 420px at 92% 100%, rgba(236, 72, 153, 0.3), transparent 62%),
+    linear-gradient(180deg, #150c38 0%, #1d1048 100%);
+}
+.landing .stats-band::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 52px 52px;
+  -webkit-mask-image: radial-gradient(ellipse at center, #000 20%, transparent 72%);
+  mask-image: radial-gradient(ellipse at center, #000 20%, transparent 72%);
+}
+.landing .stats-band .container {
+  position: relative;
+  z-index: 1;
+}
+.landing .stat {
+  padding: 38px 30px 34px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.03));
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  transition:
+    transform 0.4s var(--spring),
+    border-color 0.3s ease,
+    box-shadow 0.4s ease;
+}
+.landing .stat strong {
+  font-size: clamp(3.2rem, 6vw, 5rem);
+  background: linear-gradient(100deg, #ffffff 10%, #cdb8ff 55%, #ff9ec4 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: drop-shadow(0 8px 30px rgba(155, 125, 255, 0.45));
+}
+@media (hover: hover) {
+  .landing .stat:hover {
+    transform: translateY(-6px);
+    border-color: rgba(183, 157, 255, 0.55);
+    box-shadow: 0 30px 80px rgba(107, 77, 255, 0.35);
+  }
+}
+
+/* --- Final call to action: stronger glow ---------------------------- */
+.landing .cta-card {
+  box-shadow:
+    0 40px 120px rgba(107, 77, 255, 0.35),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+/* --- Mobile bottom dock (hidden on larger screens) ------------------ */
+.mdock {
+  display: none;
+}
+
+/* ================================================================== */
+/*  Phones: make the page feel like an app                             */
+/* ================================================================== */
+@media (max-width: 760px) {
+  .landing {
+    touch-action: manipulation;
+  }
+
+  .landing .section {
+    padding: 64px 0;
+  }
+  .landing .section-head h2 {
+    font-size: clamp(1.75rem, 7.4vw, 2.2rem);
+  }
+  .landing .section-sub {
+    font-size: 15px;
+    line-height: 1.65;
+  }
+
+  /* Touch-sized controls */
+  .landing .btn,
+  .landing .btn-lg {
+    min-height: 52px;
+  }
+  .landing .nav-burger {
+    width: 46px;
+    height: 46px;
+  }
+  .landing .faq-q {
+    min-height: 60px;
+  }
+  .landing .nav-mobile-inner a,
+  .landing .nav-mobile-inner button {
+    min-height: 52px;
+  }
+
+  /* Press feedback, like native controls */
+  .landing .btn,
+  .landing .hiw-card,
+  .landing .everywhere-card,
+  .landing .love-card,
+  .landing .integration-tile,
+  .landing .highlight-card,
+  .landing .faq-item,
+  .landing .stat,
+  .landing .mdock-tab,
+  .landing .mdock-cta {
+    transition:
+      transform 0.18s var(--spring),
+      box-shadow 0.25s ease;
+  }
+  .landing .btn:active,
+  .landing .hiw-card:active,
+  .landing .everywhere-card:active,
+  .landing .love-card:active,
+  .landing .integration-tile:active,
+  .landing .highlight-card:active,
+  .landing .stat:active,
+  .landing .mdock-tab:active,
+  .landing .mdock-cta:active {
+    transform: scale(0.97);
+  }
+
+  /* Swipeable card rows instead of long stacks */
+  .landing .hiw-grid,
+  .landing .love-grid,
+  .landing .everywhere-grid {
+    display: flex;
+    gap: 14px;
+    margin-inline: -20px;
+    padding: 6px 20px 26px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 20px;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .landing .hiw-grid::-webkit-scrollbar,
+  .landing .love-grid::-webkit-scrollbar,
+  .landing .everywhere-grid::-webkit-scrollbar {
+    display: none;
+  }
+  .landing .hiw-grid > *,
+  .landing .love-grid > *,
+  .landing .everywhere-grid > * {
+    flex: 0 0 min(84%, 330px);
+    scroll-snap-align: start;
+  }
+
+  /* Use-case tabs scroll sideways like app tabs */
+  .landing .usecase-tabs {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    margin-inline: -20px;
+    padding: 2px 20px 4px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+  .landing .usecase-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .landing .usecase-tabs button {
+    flex: none;
+    min-height: 44px;
+    scroll-snap-align: center;
+    white-space: nowrap;
+  }
+
+  /* Impact numbers as a compact list */
+  .landing .stats-band {
+    padding: 64px 0;
+  }
+  .landing .stats-title {
+    margin-bottom: 32px;
+  }
+  .landing .stats-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .landing .stat {
+    flex-direction: row;
+    align-items: center;
+    gap: 18px;
+    padding: 22px 20px;
+  }
+  .landing .stat strong {
+    flex: none;
+    min-width: 118px;
+    font-size: 2.9rem;
+  }
+  .landing .stat > span {
+    font-size: 14px;
+  }
+
+  .landing .cta-card {
+    padding: 56px 22px;
+    border-radius: 28px;
+  }
+
+  /* Leave room for the bottom dock */
+  .landing .footer {
+    padding-bottom: calc(118px + env(safe-area-inset-bottom));
+  }
+
+  /* The dock */
+  .mdock {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    z-index: 70;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 7px;
+    border-radius: 26px;
+    background: rgba(20, 13, 52, 0.84);
+    -webkit-backdrop-filter: blur(18px) saturate(1.4);
+    backdrop-filter: blur(18px) saturate(1.4);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 18px 50px rgba(15, 10, 45, 0.45);
+    transform: translateY(150%);
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      transform 0.5s var(--spring),
+      opacity 0.3s ease;
+  }
+  .mdock.is-visible {
+    transform: none;
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .mdock-tab {
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: 50px;
+    padding: 6px 2px;
+    border: 0;
+    border-radius: 19px;
+    background: none;
+    font: 600 11px/1 var(--font);
+    color: rgba(255, 255, 255, 0.62);
+    cursor: pointer;
+  }
+  .mdock-tab.is-active {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.12);
+  }
+  .mdock-cta {
+    flex: 1.6 1 0;
+    min-height: 50px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 19px;
+    background: linear-gradient(135deg, #8a6dff, #5b3df0);
+    box-shadow: 0 10px 24px rgba(91, 61, 240, 0.5);
+    font: 700 14px/1 var(--font);
+    color: #fff;
+    cursor: pointer;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing .text-gradient,
+  .landing .hero-actions .btn-primary {
+    animation: none;
+  }
+  .mdock {
+    transition: none;
+  }
+}

@@ -312,26 +312,78 @@ export function DemoPlayer() {
   );
 }
 
+const TOUR_CLIPS = [
+  { src: '/app/tour-a.mp4', poster: '/app/tour-a.jpg' },
+  { src: '/app/tour-b.mp4', poster: '/app/tour-b.jpg' },
+];
+
+const LAST_KEY = 'tour:last-clip';
+let lastClip: number | null = null;
+
+function readLast(): number | null {
+  if (lastClip !== null) return lastClip;
+  try {
+    const v = Number(window.localStorage.getItem(LAST_KEY));
+    return Number.isInteger(v) && v >= 0 && v < TOUR_CLIPS.length && window.localStorage.getItem(LAST_KEY) !== null ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeLast(i: number) {
+  lastClip = i;
+  try {
+    window.localStorage.setItem(LAST_KEY, String(i));
+  } catch {
+    /* ignore */
+  }
+}
+
+/**
+ * Plays the product clips one after another, forever (never the same clip twice in a row).
+ * The very first clip is random on a first visit; later mounts start with the clip that was NOT played last.
+ */
 export function TourVideo({ autoPlay = false }: { autoPlay?: boolean }) {
   const [failed, setFailed] = useState(false);
+  const [index, setIndex] = useState(() => {
+    const last = readLast();
+    return last === null ? Math.floor(Math.random() * TOUR_CLIPS.length) : (last + 1) % TOUR_CLIPS.length;
+  });
+  const ref = useRef<HTMLVideoElement>(null);
+  const first = useRef(true);
+
+  useEffect(() => {
+    writeLast(index);
+    const el = ref.current;
+    if (!el) return;
+    if (first.current) {
+      first.current = false;
+      if (!autoPlay) return;
+    }
+    el.load();
+    el.play().catch(() => {});
+  }, [index, autoPlay]);
 
   if (failed) return <DemoPlayer />;
+
+  const clip = TOUR_CLIPS[index];
 
   return (
     <div className="tour-video">
       <video
+        ref={ref}
         className="tour-video-el"
-        poster="/app/product-tour-poster.jpg"
+        poster={clip.poster}
         controls
         playsInline
         muted
-        loop
         autoPlay={autoPlay}
-        preload="metadata"
+        preload="auto"
+        onEnded={() => setIndex((i) => (i + 1) % TOUR_CLIPS.length)}
         onError={() => setFailed(true)}
         aria-label="AI Note Tracker product tour"
       >
-        <source src="/app/product-tour.mp4" type="video/mp4" onError={() => setFailed(true)} />
+        <source src={clip.src} type="video/mp4" />
       </video>
     </div>
   );

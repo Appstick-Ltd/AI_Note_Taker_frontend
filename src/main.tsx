@@ -7,6 +7,7 @@ import './styles/cosmic.css';
 import './styles/admin.css';
 import './styles/auth.css';
 import './styles/dashboard.css';
+import './styles/polish.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

@@ -20,6 +20,7 @@ import { navigate } from '../lib/nav';
 import { USER_BASE, openAuth, useUserSession, userSession } from '../lib/auth';
 import { SceneBoundary } from '../three/SceneBoundary';
 import { AvailableEverywhere, HowItWorks, Testimonials } from './moreSections';
+import { MobileDock } from './MobileDock';
 
 const CosmicHero = lazy(() =>
   import('../three/CosmicHero').then((module) => ({ default: module.CosmicHero })),
@@ -836,6 +837,7 @@ export function LandingPage() {
         <CtaSection />
       </main>
       <Footer />
+      <MobileDock />
       <DemoModal open={demoOpen} onClose={() => setDemoOpen(false)} />
     </div>
   );
